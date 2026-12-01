@@ -179,7 +179,7 @@ print("APP_HOME", App.getHomePath())
 print("DATA", App.getUserAppDataDir())
 ```
 
-必須確認為 **26.3 RC3**、正確 app，以及 profiles/26.3rc3/data。版本或路徑不符就停止幾何操作，先修正 routing。可選 screenshots 被 --only-text-feedback 抑制；它不是唯讀權限，需要畫面時使用 get_view。
+必須確認為 **26.3 RC3**、正確 app，以及 profiles/26.3rc3/data。版本或路徑不符就停止幾何操作，先修正 routing。本輪只用 GUI RPC 的 execute_code，不呼叫 execute_code_headless，也不透過 PATH 搜尋其他 FreeCAD 程式啟動工作。可選 screenshots 被 --only-text-feedback 抑制；它不是唯讀權限，需要畫面時使用 get_view。
 
 ## 7. 單一合成 CAD／STEP 測試
 
