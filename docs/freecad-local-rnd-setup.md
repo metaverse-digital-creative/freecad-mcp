@@ -79,26 +79,19 @@ uv sync --locked --python 3.12 --no-dev
 
 官方檔案：[FreeCAD_26.3rc3-macOS15-arm64.dmg](https://github.com/FreeCAD/FreeCAD/releases/download/26.3rc3/FreeCAD_26.3rc3-macOS15-arm64.dmg)。先確認本機適合這個 ARM64／macOS asset，實際相容性由後面的啟動測試驗證。
 
+此 branch 提供可直接在 Mac Terminal 執行的 [安裝腳本](../scripts/install-freecad-26.3rc3-macos.sh)。從 MCP checkout 執行：
+
 ```bash
-rc_dmg="$FREECAD_RND_ROOT/downloads/FreeCAD_26.3rc3-macOS15-arm64.dmg"
-if [ -e "$rc_dmg" ]; then
-  printf '%s\n' '保留既有下載，先檢查 checksum。'
-else
-  curl --fail --location --output "$rc_dmg" \
-    https://github.com/FreeCAD/FreeCAD/releases/download/26.3rc3/FreeCAD_26.3rc3-macOS15-arm64.dmg
-fi
-printf '%s  %s\n' \
-  763fde63828840d2a75dea99abdee1d8f487cbf152f335c34a54b15981940af3 \
-  "$rc_dmg" | shasum -a 256 -c -
+/bin/bash scripts/install-freecad-26.3rc3-macos.sh
 ```
 
-checksum 不符就停止。確認 DMG 內的實際 app，再複製成：
+腳本檢查 ARM64／macOS、下載官方 DMG、驗證固定 SHA-256，唯讀掛載後複製唯一的 app，最後卸載暫存掛載。DMG SHA-256 必須是 763fde63828840d2a75dea99abdee1d8f487cbf152f335c34a54b15981940af3；不符就停止。目標 app 已存在（含 symbolic link）也會停止，不覆寫。安裝位置為：
 
 ```text
 ~/work/freecad-rd/apps/FreeCAD-26.3-RC3.app
 ```
 
-若該位置已有 app，先核對版本與來源；不覆寫不明安裝。遵循 macOS 正常來源／權限檢查，若有必要批准，回報具體系統提示。
+腳本只完成下載與 app 複製；實際啟動、App.Version() 與 MCP 連線由後續步驟驗證。遵循 macOS 正常來源／權限檢查，若有必要批准，回報具體系統提示。
 
 ## 5. 專用 profile 與 addon
 
