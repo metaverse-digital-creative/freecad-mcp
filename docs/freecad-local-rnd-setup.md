@@ -219,13 +219,15 @@ print("PID", os.getpid())
 ```bash
 git status --short --branch
 git rev-parse HEAD
-uv sync --locked
+uv sync --locked --python 3.12
 uv run --locked freecad-mcp --help
 uv run --locked python -m compileall -q src addon
 uv run --locked pytest -q -ra
 ```
 
 外部 MCP 需要 Python 3.12 以上；FreeCAD addon 使用 app 自帶的 Python，兩者分開。不要把 MCP 套件 pip install 到 FreeCAD 內建 Python。
+
+若已安裝 stable FreeCAD，保留其 bundle 與既有 Python，先作對照測試；日常 R&D 仍使用獨立 weekly app/profile。外部 MCP 的 Python 選擇不需要更改系統 PATH 或 stable 的 bundled Python。首輪使用預編譯 app，不以 Pixi／Ninja／完整 source build 作 MCP 前置。
 
 退出 R&D FreeCAD 後，將此 checkout 的 addon/FreeCADMCP 複製到剛才**實際核對**的 weekly DATA/Mod，結果需直接包含 Mod/FreeCADMCP/InitGui.py。新 profile 可用：
 
@@ -265,9 +267,11 @@ hermes -p VERIFIED_PROFILE mcp list
 hermes -p VERIFIED_PROFILE mcp test byte-freecad-rnd
 ```
 
-VERIFIED_PROFILE 要換成已核實的 Desktop Local profile。先查安裝版本的 help；--args 會接收其後全部參數，Hermes flags 要放在前面。add 可能啟動 server 並做 discovery。CLI list／test 不取代 Desktop session 的真實 tool call。使用新 session，或該版本支持的 /reload mcp，再做實際合成工具測試。
+VERIFIED_PROFILE 要換成已核實的 Desktop Local profile。先查安裝版本的 help；--args 會接收其後全部參數，Hermes flags 要放在前面。add 可能啟動 server 並做 discovery。CLI list／test 不取代 Desktop session 的真實 tool call。設定完成後，在同一 profile 另開新 chat 載入工具，再做實際合成測試；不要直接套用另一版的 reload 命令，也不需要因此重啟現有推理服務或 gateway。
 
 Desktop 的 Capabilities → Configuring 要選正確的 profile 與 device；Local 是 app-managed backend，Local Models 選的是推理模型，兩者都不證明連到 H01。依據：[官方 MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)、[profiles](https://hermes-agent.nousresearch.com/docs/user-guide/profiles)、[Desktop 多連線](https://hermes-agent.nousresearch.com/docs/user-guide/multi-connection-desktop)。
+
+官方 [v0.22.0](https://github.com/NousResearch/hermes-agent/releases/tag/v0.22.0) source 已包含上述 toolsets、Local backend、Connectors 與 loop hard-stop 設定；不需為取得這些能力先升級。App 版本、包內 Core 與作用中的 backend 仍須分別核實。該版的 CLI reload 指令與新版本不同，因此本流程統一用同 profile 新 chat 驗證。
 
 可供已支持此 schema 的 client 參考之 command/args：
 
